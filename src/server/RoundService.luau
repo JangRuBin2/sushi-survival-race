@@ -43,6 +43,7 @@ local Attributes = require(ReplicatedStorage.Shared.Attributes)
 local Cleanup = require(ReplicatedStorage.Shared.Cleanup)
 local Maps = require(ReplicatedStorage.Shared.maps)
 local Checkpoints = require(ReplicatedStorage.Shared.maps.Checkpoints)
+local MapTextures = require(ReplicatedStorage.Shared.maps.MapTextures)
 local MapDecorTags = require(ReplicatedStorage.Shared.maps.MapDecorTags)
 local MapSfx = require(ReplicatedStorage.Shared.maps.MapSfx)
 local MapSfxLogic = require(ReplicatedStorage.Shared.maps.MapSfxLogic)
@@ -209,6 +210,7 @@ function RoundService.prepareRound(args: PrepareArgs): PreparedRound
 		local model = map.build(origin)
 		cleanup:add(model) -- 아래 검사가 실패해도 모델이 남지 않게 Workspace에 넣기 전에 등록해요
 		model.Name = `Round{args.roundIndex}_{map.id}`
+		MapTextures.apply(model, map.id) -- 바닥 텍스처 (m6-17, id가 없으면 아무것도 안 붙어요)
 
 		local spawnsFolder = model:FindFirstChild("Spawns")
 		assert(spawnsFolder, `{map.id}: build() must create a Spawns folder`)

@@ -222,7 +222,7 @@ function LobbyScreen.new(parent: Instance, defaultRoomName: string, actions: Act
 			Kit.label({
 				Parent = row,
 				LayoutOrder = 1,
-				Text = room.name,
+				Text = if room.skillMode then Loc.t("lobby.room.skillName", { name = room.name }) else room.name,
 				TextSize = text,
 				Size = UDim2.new(0.5, -8, 1, 0),
 			})

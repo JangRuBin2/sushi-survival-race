@@ -695,7 +695,7 @@ return function(t: Test.Test)
 		local _, fnCount = string.gsub(functions, '"%w+"', "")
 		local _, evCount = string.gsub(events, '"%w+"', "")
 		t.eq(fnCount, 17) -- m6-13 StartPractice
-		t.eq(evCount, 14) -- m6-08 AttackInput·AttackFx, m6-12 DynamiteFx
+		t.eq(evCount, 16) -- m6-08 AttackInput·AttackFx, m6-12 DynamiteFx, m6-20 SkillInput·SkillFx
 		t.ok(string.find(functions, '"DrawTicket"', 1, true) ~= nil)
 		local types = fs.readFile("src/shared/Types.luau")
 		for _, needle in

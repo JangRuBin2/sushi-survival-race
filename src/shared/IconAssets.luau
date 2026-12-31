@@ -8,7 +8,8 @@
 
 local IconAssets = {}
 
-export type Name = "dive" | "grab" | "attack" | "dynamite"
+-- skill(m6-20)은 아직 그림이 없어 늘 글씨로 나와요 (IDS에 없음)
+export type Name = "dive" | "grab" | "attack" | "dynamite" | "skill"
 
 -- 원본: assets/icons/<이름>.svg → PNG: assets/icons/png/<이름>.png (tools/icons/export-icons.js)
 IconAssets.IDS = {

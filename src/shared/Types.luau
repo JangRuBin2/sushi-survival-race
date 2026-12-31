@@ -19,6 +19,7 @@ export type RoomSettings = {
 	maxPlayers: number,
 	isPrivate: boolean,
 	name: string?,
+	skillMode: boolean?, -- 스킬 모드 (m6-20). 없으면 일반 모드
 }
 
 export type MemberInfo = {
@@ -33,6 +34,7 @@ export type RoomSnapshot = {
 	nameIsDefault: boolean?, -- 이름 없이 만든 방 (m5-26)
 	maxPlayers: number,
 	isPrivate: boolean,
+	skillMode: boolean?, -- m6-20
 	code: string?,
 	hostUserId: number,
 	members: { MemberInfo },
@@ -50,6 +52,7 @@ export type RoomListing = {
 	state: RoomState,
 	-- true면 다른 로비 서버의 방 (m4-11). id = "<JobId>:<roomId>", 누르면 그 서버로 텔레포트해서 들어가요.
 	remote: boolean?,
+	skillMode: boolean?, -- m6-20
 }
 
 -- 매치 상태 머신 단계 (GDD 11.4)
@@ -192,6 +195,15 @@ export type DynamiteFxInfo = {
 	position: Vector3, -- 폭발 지점
 	hits: { number }, -- 휘말린 사람 userId (들고 있던 사람 포함)
 	effect: "Home" | "Knock", -- Race는 출발점으로, Survival·결승은 튕김
+}
+
+-- 스킬 연출 (m6-20, 서버 → 같은 방 클라이언트 SkillFx). MissileEnd = 그 id의 미사일이 맞거나 막히거나 다 날아감
+export type SkillFxInfo = {
+	kind: "Missile" | "SoyBreath" | "MissileEnd",
+	id: number,
+	owner: number, -- 쓴 사람 userId
+	position: Vector3,
+	direction: Vector3, -- 수평 단위 벡터
 }
 
 return {}

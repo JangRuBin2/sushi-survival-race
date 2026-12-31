@@ -38,6 +38,7 @@ local RunService = game:GetService("RunService")
 local Config = require(ReplicatedStorage.Shared.Config)
 local DynamiteLogic = require(ReplicatedStorage.Shared.DynamiteLogic)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
+local SkillLogic = require(ReplicatedStorage.Shared.SkillLogic)
 local Types = require(ReplicatedStorage.Shared.Types)
 local Attributes = require(ReplicatedStorage.Shared.Attributes)
 local Cleanup = require(ReplicatedStorage.Shared.Cleanup)
@@ -136,6 +137,9 @@ local roundRacing: { [string]: (userId: number) -> boolean } = {}
 local sendHome: { [string]: (userId: number) -> boolean } = {}
 -- 방 → 지금 라운드의 유니크 규칙 ("Dynamite", m6-12). 보통 라운드면 없음
 local modifiers: { [string]: string } = {}
+-- 방 → 이번 라운드에 나눠 준 스킬 (스킬 모드 방만, m6-20)
+local skills: { [string]: { [number]: SkillLogic.Kind } } = {}
+local skillListener: ((player: Player) -> ())? = nil
 -- 방 → 그 라운드 맵의 공격 훅 (MapModule.attack, m6-19). 없는 맵이면 없음
 local mapAttacks: { [string]: (player: Player) -> boolean } = {}
 
@@ -202,6 +206,13 @@ function RoundService.prepareRound(args: PrepareArgs): PreparedRound
 		end
 		modifiers[roomId] = nil
 		mapAttacks[roomId] = nil
+		if skills[roomId] then
+			skills[roomId] = nil
+			for _, player in args.players do
+				player:SetAttribute(Attributes.Skill, nil)
+				player:SetAttribute(Attributes.SkillReadyAt, nil)
+			end
+		end
 		local cleanupOk, cleanupErr = pcall(cleanup.run, cleanup)
 		if not cleanupOk then
 			warn(`[RoundService] round cleanup failed: {cleanupErr}`)
@@ -255,6 +266,20 @@ function RoundService.prepareRound(args: PrepareArgs): PreparedRound
 		for _, player in args.players do
 			playersById[player.UserId] = player
 			table.insert(ids, player.UserId)
+		end
+		-- 스킬 모드 (m6-20): 라운드마다 모두에게 무작위 스킬 하나. 소개 중에 미리 보여요
+		local room = RoomService.getRoom(roomId)
+		if room and room.skillMode and not args.practice then
+			local onAssigned = skillListener
+			local assigned = SkillLogic.assign(ids, Random.new())
+			skills[roomId] = assigned
+			for userId, player in playersById do
+				player:SetAttribute(Attributes.SkillReadyAt, nil)
+				player:SetAttribute(Attributes.Skill, assigned[userId])
+				if onAssigned then
+					onAssigned(player)
+				end
+			end
 		end
 		local roundRng: Rules.Rng = Random.new()
 		local round = RoundLogic.newRound(mode, ids, roundRng)
@@ -979,6 +1004,19 @@ end
 -- 그 방 지금 라운드의 유니크 규칙 ("Dynamite"), 보통 라운드면 nil (m6-12)
 function RoundService.modifierOf(roomId: string): string?
 	return modifiers[roomId]
+end
+
+-- 이번 라운드에 받은 스킬 (스킬 모드 방의 달리는 레이서만, m6-20). 없으면 nil
+function RoundService.skillOf(player: Player): SkillLogic.Kind?
+	local roomId = RoundService.activeRoomOf(player)
+	local assigned = if roomId then skills[roomId] else nil
+	return if assigned then assigned[player.UserId] else nil
+end
+
+-- 스킬을 새로 나눠 줄 때마다 부를 함수 (하나만, SkillService가 쿨다운을 지워요)
+function RoundService.onSkillAssigned(fn: (player: Player) -> ())
+	assert(skillListener == nil, "RoundService.onSkillAssigned: a listener is already registered")
+	skillListener = fn
 end
 
 -- 달리는 레이서의 공격을 그 맵이 따로 처리하면(m6-19 샤리싸움 밥풀 던지기) true — AttackService가 보통 공격 전에 불러요

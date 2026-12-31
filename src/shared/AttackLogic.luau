@@ -114,6 +114,11 @@ function AttackLogic.isImmune(book: Book, userId: number, now: number): boolean
 	return untilTime ~= nil and now < untilTime
 end
 
+-- 맞은 사람 면역 (공격과 스킬 m6-20이 같이 써요)
+function AttackLogic.markHit(book: Book, userId: number, now: number, config: Config)
+	book.immuneUntil[userId] = now + config.Immunity
+end
+
 -- 공격을 기록해요: 공격한 사람 쿨다운, 맞은 사람 면역. 쿨다운이 안 끝났으면 false(아무것도 안 바꿔요).
 function AttackLogic.record(book: Book, attackerId: number, hits: { number }, now: number, config: Config): boolean
 	if not AttackLogic.canAttack(book, attackerId, now) then
@@ -121,7 +126,7 @@ function AttackLogic.record(book: Book, attackerId: number, hits: { number }, no
 	end
 	book.readyAt[attackerId] = now + config.Cooldown
 	for _, id in hits do
-		book.immuneUntil[id] = now + config.Immunity
+		AttackLogic.markHit(book, id, now, config)
 	end
 	return true
 end

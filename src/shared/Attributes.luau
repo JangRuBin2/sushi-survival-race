@@ -37,6 +37,9 @@ local Attributes = {
 	-- Player (서버 AttackService와 맵 공격 훅(m6-19)만 달아요, m6-08). number (workspace:GetServerTimeNow() 기준): 다음 공격을 쓸 수 있는 시각.
 	-- 클라이언트 공격 버튼의 남은 초 표시에만 써요 — 쿨다운 판단은 서버 AttackLogic 북으로만 해요.
 	AttackReadyAt = "AttackReadyAt",
+	-- Player (서버만, m6-20 스킬 모드). 표시용 — 판단은 서버 표로만 해요.
+	Skill = "Skill", -- string: 이번 라운드에 받은 스킬 ("Missile"·"SoyBreath"), 일반 모드·라운드 밖이면 없음 (RoundService)
+	SkillReadyAt = "SkillReadyAt", -- number (서버 시각): 스킬을 다시 쓸 수 있는 시각 (SkillService)
 	-- Player (서버 DynamiteService만 달아요, m6-12). 표시용 — 판단은 서버 표로만 해요.
 	HeldItem = "HeldItem", -- string: 들고 있는 아이템 ("Dynamite"), 없으면 없음. 공격 버튼이 🧨 점화로 바뀌어요
 	DynamiteFuseAt = "DynamiteFuseAt", -- number (서버 시각): 불붙인 다이너마이트가 터지는 시각. 머리 위 카운트다운

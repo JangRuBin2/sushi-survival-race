@@ -159,6 +159,18 @@ local function onPlayerRemoving(player: Player)
 	end
 end
 
+-- 스킬(SkillService, m6-20)이 같은 기준을 써요: 몸·넘어짐 판단, 맞은 뒤 면역
+AttackService.bodyOf = bodyOf
+AttackService.isDown = isDown
+
+function AttackService.isImmune(userId: number, now: number): boolean
+	return AttackLogic.isImmune(book, userId, now)
+end
+
+function AttackService.markHit(userId: number, now: number)
+	AttackLogic.markHit(book, userId, now, Config.Attack)
+end
+
 function AttackService.init()
 	attackInputEvent = Remotes.event("AttackInput")
 	attackFxEvent = Remotes.event("AttackFx")

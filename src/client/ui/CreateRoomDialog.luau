@@ -62,6 +62,7 @@ function CreateRoomDialog.new(
 ): CreateRoomDialog
 	local selectedMax = Config.Room.DefaultMaxPlayers
 	local selectedPrivate = false
+	local selectedSkill = false -- 스킬 모드 (m6-20)
 	local options = Config.Room.MaxPlayerOptions
 
 	local backdrop = Kit.new("TextButton", { -- 뒤 화면 클릭을 막는 배경
@@ -184,8 +185,34 @@ function CreateRoomDialog.new(
 	local chips: { [number]: TextButton } = {}
 	local allChoices: { TextButton } = {}
 
-	-- 왼쪽: 누가 들어올 수 있나요? (공개 | 비공개)
-	sectionLabel(left, 3, Loc.t("lobby.create.privacy"), "label")
+	-- 왼쪽: 누가 들어올 수 있나요? (공개 | 비공개) · 게임 모드 (일반 | 스킬, m6-20)
+	-- 휴대폰 두 열에서 스크롤이 안 생기게 두 설정을 한 줄에 반씩 놓아요 (창 높이는 그대로)
+	local HALF = UDim2.new(0.5, -CreateRoomLayout.CHIP_GAP / 2, 1, 0)
+	local QUARTER = UDim2.new(0.25, -CreateRoomLayout.CHIP_GAP * 3 / 4, 1, 0)
+	local halfLabels = Kit.new("Frame", {
+		Name = "ChoiceLabels",
+		Parent = left,
+		LayoutOrder = 3,
+		BackgroundTransparency = 1,
+		Size = UDim2.new(1, 0, 0, 24),
+		ZIndex = Z,
+	}, { Kit.list(Enum.FillDirection.Horizontal, CreateRoomLayout.CHIP_GAP) })
+	local choiceLimits: { UITextSizeConstraint } = {}
+	for i, text in { Loc.t("lobby.create.privacy"), Loc.t("lobby.create.mode") } do
+		local label = Kit.label({
+			Parent = halfLabels,
+			LayoutOrder = i,
+			Text = text,
+			TextScaled = true, -- 좁은 휴대폰에서는 반 폭에 맞게 조금 줄어요
+			TextColor3 = Color.SubText,
+			Size = HALF,
+			ZIndex = Z,
+		})
+		table.insert(
+			choiceLimits,
+			Kit.new("UITextSizeConstraint", { Parent = label, MaxTextSize = 16 }) :: UITextSizeConstraint
+		)
+	end
 	local segment = Kit.new("Frame", {
 		Name = "Privacy",
 		Parent = left,
@@ -197,17 +224,30 @@ function CreateRoomDialog.new(
 	local publicButton = Kit.button(Loc.t("lobby.create.public.btn"), Color.Nori, {
 		Parent = segment,
 		LayoutOrder = 1,
-		Size = UDim2.new(0.5, -CreateRoomLayout.CHIP_GAP / 2, 1, 0),
+		Size = QUARTER,
 		ZIndex = Z + 1,
 	})
 	local privateButton = Kit.button(Loc.t("lobby.create.private.btn"), Color.Nori, {
 		Parent = segment,
 		LayoutOrder = 2,
-		Size = UDim2.new(0.5, -CreateRoomLayout.CHIP_GAP / 2, 1, 0),
+		Size = QUARTER,
 		ZIndex = Z + 1,
 	})
-	table.insert(allChoices, publicButton)
-	table.insert(allChoices, privateButton)
+	local normalButton = Kit.button(Loc.t("lobby.create.modeNormal.btn"), Color.Nori, {
+		Parent = segment,
+		LayoutOrder = 3,
+		Size = QUARTER,
+		ZIndex = Z + 1,
+	})
+	local skillButton = Kit.button(Loc.t("lobby.create.modeSkill.btn"), Color.Nori, {
+		Parent = segment,
+		LayoutOrder = 4,
+		Size = QUARTER,
+		ZIndex = Z + 1,
+	})
+	for _, button in { publicButton, privateButton, normalButton, skillButton } do
+		table.insert(allChoices, button)
+	end
 
 	-- 공개 여부 설명 (두 열이면 오른쪽 요약 위로, 한 열이면 세그먼트 바로 아래로 옮겨요)
 	local hint = sectionLabel(left, 5, "", "hint")
@@ -240,13 +280,15 @@ function CreateRoomDialog.new(
 		end
 		styleChoice(publicButton, not selectedPrivate)
 		styleChoice(privateButton, selectedPrivate)
+		styleChoice(normalButton, not selectedSkill)
+		styleChoice(skillButton, selectedSkill)
 		hint.Text = if selectedPrivate
 			then Loc.t("lobby.create.privateHint", { count = Config.Room.CodeLength })
 			else Loc.t("lobby.create.publicHint")
-		summary.Text = Loc.t("lobby.create.summary", {
-			count = selectedMax,
-			privacy = Loc.t(if selectedPrivate then "lobby.create.private.btn" else "lobby.create.public.btn"),
-		})
+		local privacy = Loc.t(if selectedPrivate then "lobby.create.private.btn" else "lobby.create.public.btn")
+		summary.Text = if selectedSkill
+			then Loc.t("lobby.create.summarySkill", { count = selectedMax, privacy = privacy })
+			else Loc.t("lobby.create.summary", { count = selectedMax, privacy = privacy })
 	end
 
 	for i, count in options do
@@ -271,6 +313,15 @@ function CreateRoomDialog.new(
 		refresh()
 	end)
 
+	Kit.onClick(normalButton, function()
+		selectedSkill = false
+		refresh()
+	end)
+	Kit.onClick(skillButton, function()
+		selectedSkill = true
+		refresh()
+	end)
+
 	local function close()
 		backdrop.Visible = false
 	end
@@ -280,6 +331,7 @@ function CreateRoomDialog.new(
 		onSubmit({
 			maxPlayers = selectedMax,
 			isPrivate = selectedPrivate,
+			skillMode = if selectedSkill then true else nil,
 			name = if name and name ~= "" then name else nil,
 		})
 	end)
@@ -351,6 +403,10 @@ function CreateRoomDialog.new(
 			item.label.TextSize = if item.kind == "hint" then layout.text.hint else layout.text.label
 		end
 
+		halfLabels.Size = UDim2.new(1, 0, 0, layout.label)
+		for _, limit in choiceLimits do
+			limit.MaxTextSize = layout.text.label
+		end
 		chipRow.Size = UDim2.new(1, 0, 0, layout.chips)
 		chipGrid.CellSize = UDim2.fromOffset(layout.chipWidth, layout.touch)
 		segment.Size = UDim2.new(1, 0, 0, layout.touch)
@@ -368,6 +424,7 @@ function CreateRoomDialog.new(
 	function dialog.open(_self: CreateRoomDialog)
 		selectedMax = Config.Room.DefaultMaxPlayers
 		selectedPrivate = false
+		selectedSkill = false
 		nameBox.Text = ""
 		messageLabel.Text = ""
 		body.CanvasPosition = Vector2.zero

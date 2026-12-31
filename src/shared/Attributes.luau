@@ -34,7 +34,7 @@ local Attributes = {
 	-- 화면 알림·카운트다운 문구에만 써요 — 부활 자리는 서버 표로 정해요.
 	Checkpoint = "Checkpoint",
 
-	-- Player (서버 AttackService만 달아요, m6-08). number (workspace:GetServerTimeNow() 기준): 다음 공격을 쓸 수 있는 시각.
+	-- Player (서버 AttackService와 맵 공격 훅(m6-19)만 달아요, m6-08). number (workspace:GetServerTimeNow() 기준): 다음 공격을 쓸 수 있는 시각.
 	-- 클라이언트 공격 버튼의 남은 초 표시에만 써요 — 쿨다운 판단은 서버 AttackLogic 북으로만 해요.
 	AttackReadyAt = "AttackReadyAt",
 	-- Player (서버 DynamiteService만 달아요, m6-12). 표시용 — 판단은 서버 표로만 해요.

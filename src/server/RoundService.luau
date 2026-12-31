@@ -136,6 +136,8 @@ local roundRacing: { [string]: (userId: number) -> boolean } = {}
 local sendHome: { [string]: (userId: number) -> boolean } = {}
 -- 방 → 지금 라운드의 유니크 규칙 ("Dynamite", m6-12). 보통 라운드면 없음
 local modifiers: { [string]: string } = {}
+-- 방 → 그 라운드 맵의 공격 훅 (MapModule.attack, m6-19). 없는 맵이면 없음
+local mapAttacks: { [string]: (player: Player) -> boolean } = {}
 
 local function waitForCharacter(player: Player, timeout: number): Model?
 	local deadline = os.clock() + timeout
@@ -199,6 +201,7 @@ function RoundService.prepareRound(args: PrepareArgs): PreparedRound
 			sendHome[roomId] = nil
 		end
 		modifiers[roomId] = nil
+		mapAttacks[roomId] = nil
 		local cleanupOk, cleanupErr = pcall(cleanup.run, cleanup)
 		if not cleanupOk then
 			warn(`[RoundService] round cleanup failed: {cleanupErr}`)
@@ -788,6 +791,12 @@ function RoundService.prepareRound(args: PrepareArgs): PreparedRound
 			local startedAt = os.clock()
 			if not round.ended then
 				local startOk, startErr = pcall(map.start, ctx)
+				local mapAttack = map.attack
+				if startOk and mapAttack then
+					mapAttacks[roomId] = function(player: Player): boolean
+						return mapAttack(ctx, player)
+					end
+				end
 				if not startOk then
 					warn(`[RoundService] {map.id} start() failed: {startErr}`)
 				end
@@ -970,6 +979,13 @@ end
 -- 그 방 지금 라운드의 유니크 규칙 ("Dynamite"), 보통 라운드면 nil (m6-12)
 function RoundService.modifierOf(roomId: string): string?
 	return modifiers[roomId]
+end
+
+-- 달리는 레이서의 공격을 그 맵이 따로 처리하면(m6-19 샤리싸움 밥풀 던지기) true — AttackService가 보통 공격 전에 불러요
+function RoundService.mapAttack(player: Player): boolean
+	local roomId = RoundService.activeRoomOf(player)
+	local fn = if roomId then mapAttacks[roomId] else nil
+	return if fn then fn(player) else false
 end
 
 -- m6-12 다이너마이트: 이 레이서를 출발점으로 보내요 (Race 부활이 되는 라운드만, 낙하와 같은 흐름). 보냈으면 true.

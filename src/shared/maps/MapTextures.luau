@@ -94,6 +94,9 @@ local RULES: { [string]: { Rule } } = {
 	["tea-garden"] = {
 		{ pattern = "Slab", texture = "stone_path", studs = 14 },
 	},
+	["shari-fight"] = {
+		{ pattern = "Stage%d", texture = "rice_snow", studs = 12 },
+	},
 	["surf-race"] = {
 		{ pattern = "StartBeach", texture = "sand", studs = 16 },
 		{ pattern = "SandIsland%d", texture = "sand", studs = 16 },

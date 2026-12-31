@@ -6,6 +6,7 @@
 --   모든 플레이어가 같은 공격이에요 — 스킨은 연출만 바꿔요(클라이언트 AttackFxController, GDD 9.1). 서버는 스킨을 보지 않아요.
 --   쿨다운이 바뀌면 Player 속성 Attributes.AttackReadyAt(서버 시각)을 달아요 — 버튼 표시용, 판단은 AttackLogic 북으로만.
 --   AttackFx는 같은 방 사람에게만 보내요.
+--   m6-19: 맵에 attack 훅이 있으면(샤리싸움) 보통 공격 대신 그 맵이 처리해요(RoundService.mapAttack).
 --   m6-12: 다이너마이트를 들고 있으면 같은 입력이 점화예요(DynamiteService.tryLight). 넉백은 공용 Knockback.
 
 local Players = game:GetService("Players")
@@ -140,6 +141,10 @@ local function onInput(player: Player, ...: unknown)
 	lastPress[player] = now
 	-- 다이너마이트를 들고 있으면 공격 대신 점화 (m6-12) — 공격 쿨다운은 쓰지 않아요
 	if DynamiteService.tryLight(player) then
+		return
+	end
+	-- 맵이 공격을 따로 정하면 그걸로 (m6-19 샤리싸움 밥풀 던지기)
+	if RoundService.mapAttack(player) then
 		return
 	end
 	attack(player)

@@ -159,6 +159,8 @@ map.banquet-sweep.name,연회상 쟁반 쓸기,map name or one-line rule shown a
 map.banquet-sweep.rule,"밀려오는 쟁반 벽! 낮으면 뛰어넘고, 높으면 초록 빈칸으로 피해요!",map name or one-line rule shown at round intro,,"Trays sweep the table! Jump the low ones, slip through the green gaps in the tall ones!"
 map.surf-race.name,파도타기,map name or one-line rule shown at round intro,,Surf Race
 map.surf-race.rule,서핑보드를 타고 범고래와 청새치를 피해 결승 해변까지!,map name or one-line rule shown at round intro,,Surf past the orcas and marlins to the finish beach!
+map.shari-fight.name,샤리싸움,map name or one-line rule shown at round intro,,Shari Fight
+map.shari-fight.rule,공격 버튼으로 밥풀을 던져요! 체력이 0이 되거나 떨어지면 탈락!,map name or one-line rule shown at round intro,,Throw rice with the attack button! Run out of health or fall and you're out!
 map.fish-market.name,수산시장,map name or one-line rule shown at round intro,,Fish Market
 map.fish-market.rule,떨어지는 생선과 밀려오는 얼음을 피해 상자 위에서 버텨요!,map name or one-line rule shown at round intro,,"Dodge falling fish and sliding ice, and hang on atop the crates!"
 map.fish-market.sign,수산시장,big shop sign text inside the Fish Market map,,FISH MARKET

@@ -66,7 +66,7 @@ return function(t: Test.Test)
 					t.eq(info.minPlayers, nil, info.id)
 				end
 			end
-			t.eq(total, 27) -- m6-18 파도타기 (24명)
+			t.eq(total, 28) -- m6-18 파도타기·m6-19 샤리싸움 (24명)
 			t.eq(large, { Race = 3, Survival = 2, Final = 0 })
 		end
 	)

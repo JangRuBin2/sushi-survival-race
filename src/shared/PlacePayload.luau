@@ -26,6 +26,7 @@ export type Settings = {
 	isPrivate: boolean,
 	name: string,
 	nameIsDefault: boolean?, -- m5-26: name은 방장 DisplayName (기본 이름)
+	skillMode: boolean?, -- m6-20: 스킬 모드 (없으면 일반)
 }
 
 export type Manifest = {
@@ -114,6 +115,9 @@ function PlacePayload.validateSettings(raw: any): (Settings?, string?)
 	if raw.nameIsDefault ~= nil and type(raw.nameIsDefault) ~= "boolean" then
 		return nil, "nameIsDefault"
 	end
+	if raw.skillMode ~= nil and type(raw.skillMode) ~= "boolean" then
+		return nil, "skillMode"
+	end
 	local name = raw.name
 	if type(name) ~= "string" or utf8.len(name) == nil then
 		return nil, "name"
@@ -127,6 +131,7 @@ function PlacePayload.validateSettings(raw: any): (Settings?, string?)
 		isPrivate = raw.isPrivate,
 		name = name,
 		nameIsDefault = if raw.nameIsDefault == true then true else nil,
+		skillMode = if raw.skillMode == true then true else nil,
 	},
 		nil
 end
@@ -170,14 +175,19 @@ end
 ------------------------------------------------------------------------
 -- 만들기
 
-function PlacePayload.settingsOf(
-	room: { maxPlayers: number, isPrivate: boolean, name: string, nameIsDefault: boolean? }
-): Settings
+function PlacePayload.settingsOf(room: {
+	maxPlayers: number,
+	isPrivate: boolean,
+	name: string,
+	nameIsDefault: boolean?,
+	skillMode: boolean?,
+}): Settings
 	return {
 		maxPlayers = room.maxPlayers,
 		isPrivate = room.isPrivate,
 		name = room.name,
 		nameIsDefault = if room.nameIsDefault then true else nil,
+		skillMode = if room.skillMode then true else nil,
 	}
 end
 

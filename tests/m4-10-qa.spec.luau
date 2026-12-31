@@ -252,13 +252,13 @@ return function(t: Test.Test)
 		t.ok(string.find(source, "setPassValidator(validatePass)", 1, true) ~= nil, "validator not registered")
 	end)
 
-	t.test("pass validator is only consulted from ctx.pass, not for rescue passes", function()
+	t.test("pass validator is only consulted from ctx.pass and checkpoints (m6-16), not for rescue passes", function()
 		local source = fs.readFile("src/server/RoundService.luau")
 		local count = 0
 		for _ in string.gmatch(source, "passAllowed%(player%)") do
 			count += 1
 		end
-		t.eq(count, 1, "passAllowed(player) call sites")
+		t.eq(count, 2, "passAllowed(player) call sites")
 		-- RoundLogic(구제 통과 포함)는 validator를 모름
 		local logic = fs.readFile("src/shared/RoundLogic.luau")
 		t.ok(string.find(logic, "alidator", 1, true) == nil, "RoundLogic references a validator")

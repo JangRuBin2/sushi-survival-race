@@ -41,6 +41,8 @@ local JUDGMENT_FILES = {
 	"src/server/Knockback.luau",
 	"src/shared/DynamiteLogic.luau",
 	"src/server/DynamiteService.luau",
+	"src/shared/SkillLogic.luau",
+	"src/server/SkillService.luau",
 }
 
 return function(t: Test.Test)
@@ -196,7 +198,7 @@ return function(t: Test.Test)
 		for _ in string.gmatch(events, '"[%w]+"') do
 			n += 1
 		end
-		t.eq(n, 14)
+		t.eq(n, 16) -- m6-20 SkillInput·SkillFx
 		for _, name in { "AttackInput", "AttackFx", "DynamiteFx" } do
 			t.ok(string.find(events, `"{name}"`, 1, true) ~= nil, name)
 		end

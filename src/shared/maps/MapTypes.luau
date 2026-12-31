@@ -60,6 +60,8 @@ export type MapModule = {
 	start: (ctx: RoundContext) -> (),
 	cleanup: ((ctx: RoundContext) -> ())?,
 	overtime: ((ctx: RoundContext, info: OvertimeInfo) -> ())?, -- Final 맵은 필수 (m5-01)
+	-- 이 맵만의 공격 (m6-19). 있으면 공격 버튼을 누를 때 보통 공격 대신 불러요. true면 처리함(보통 공격 안 나감)
+	attack: ((ctx: RoundContext, player: Player) -> boolean)?,
 	-- false면 랜덤 판(Maps.infos)에 안 나오고 Maps.get·디버그 강제 플랜으로만 돌아요 (m5-03, 미완성 껍데기). nil·true면 풀에 들어가요
 	inPool: boolean?,
 	-- 맵 조명 분위기 (m5-23). 있으면 그 아레나를 보는 클라이언트가 Lighting을 이 값으로 바꿔요 (빠진 키는 로비 값).
@@ -108,6 +110,9 @@ function MapTypes.validate(map: any): string?
 	end
 	if map.overtime ~= nil and type(map.overtime) ~= "function" then
 		return `{id}: overtime must be a function`
+	end
+	if map.attack ~= nil and type(map.attack) ~= "function" then
+		return `{id}: attack must be a function`
 	end
 	if map.inPool ~= nil and type(map.inPool) ~= "boolean" then
 		return `{id}: inPool must be a boolean`

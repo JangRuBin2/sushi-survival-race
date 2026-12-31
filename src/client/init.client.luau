@@ -26,6 +26,8 @@ local CONTROLLERS = {
 	require(script.input.GrabController),
 	require(script.input.AttackController), -- m6-08 공격 입력 (F·L2·모바일 버튼)
 	require(script.fx.AttackFxController), -- m6-08 공격 연출 (스킨별)
+	require(script.input.SkillController), -- m6-20 스킬 모드 입력·내 스킬 표시 (Q·R1·모바일 버튼)
+	require(script.fx.SkillFxController), -- m6-20 스킬 연출 (미사일·간장 브레스)
 	require(script.fx.DynamiteFxController), -- m6-12 다이너마이트 (들고 있음·카운트다운·폭발)
 	require(script.ui.UiScaleController), -- m4-09
 	require(script.ui.CoinController), -- m4-08

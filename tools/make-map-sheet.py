@@ -5,9 +5,9 @@ from PIL import Image, ImageDraw, ImageFont
 root = sys.argv[1]
 os.chdir(root)
 MAPS = [
- ("Race", ["rotating-belt","soy-swamp","ramen-rapids","dessert-fridge","bouncy-castle-maze","lantern-bridge","dish-sink","space-conveyor"]),
+ ("Race", ["rotating-belt","soy-swamp","ramen-rapids","dessert-fridge","bouncy-castle-maze","lantern-bridge","dish-sink","space-conveyor","surf-race"]),
  ("대형 Race", ["sushi-counter-crossing","bento-door-dash","pantry-shelf-dash"]),
- ("Survival", ["hot-plate","chef-board","tempura-pot","giant-jenga","cat-cafe-shelves","rice-cooker","fish-market"]),
+ ("Survival", ["hot-plate","chef-board","tempura-pot","giant-jenga","cat-cafe-shelves","rice-cooker","fish-market","shari-fight"]),
  ("대형 Survival", ["lazy-susan","banquet-sweep"]),
  ("Final", ["skewer-showdown","ikura-bombs","tug-of-war-platform","claw-machine-prize","tea-garden","onsen-claw"]),
 ]
@@ -45,7 +45,7 @@ for r in rows: H += 54 if r[0] == "header" else TH + BAR + PAD
 W = COLS * (TW + PAD) + PAD
 img = Image.new("RGB", (W, H), (28, 24, 30))
 d = ImageDraw.Draw(img)
-d.text((PAD+6, 20), "Sushi Survival Race — 맵 26개", font=font(40), fill=(250,240,230))
+d.text((PAD+6, 20), "Sushi Survival Race — 맵 28개", font=font(40), fill=(250,240,230))
 y = 90
 for r in rows:
     if r[0] == "header":

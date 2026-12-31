@@ -164,6 +164,7 @@ M4-12부터 타입 검사 도구(luau-lsp)가 추가됐어요. pull 뒤 처음 �
 | (M5) 맵 3차 배치 6개 | 3-13 **A** (원본 [`m5-33`](qa/m5-33-map-batch-3-foundation.md)~[`m5-39`](qa/m5-39-onsen-claw.md)) | 아니요 (`forceMapPlan`·`overtimeAt` 사용 후 `nil`). 렌더 PNG(`docs/renders/<맵>/after-*.png`)를 시트와 비교해 방향이 맞는지 먼저 봐 주면 좋아요 |
 | (M5) 🌐 현지화 (한국어·영어) | 3-14 **A·B** (원본 [`m5-26`](qa/m5-26-localization.md), [재QA](qa/m5-26-localization-reqa.md)) | 아니요 (Player Emulator로 언어, `unlockAllSkinsInStudio = false`로 본 뒤 `true`로, `forceMapPlan` 사용 후 `nil`). 다른 언어 자동 번역(AC24)은 C1 + C5 뒤 |
 | (M5) 맵 길이 늘리기 | 3-13 **B·C** (원본 [`m5-40-l1`](qa/m5-40-l1.md)~[`l4`](qa/m5-40-l4.md)) — 새 구간·Survival 75초, Race 완주·한 판 시간 재기 | 아니요 (`forceMapPlan(s)` 사용 후 `nil`). 한 판 시간은 친구 테스트 때 |
+| (M6) 스팀판에서 가져온 것 (움직임·체크포인트·텍스처·파도타기·샤리싸움·스킬 모드) | 3-23 **A·B·C** | 아니요. 텍스처만 먼저 그림 24장을 올리고 id를 적어요 |
 
 공통: 다인원은 Studio **Test → Clients and Servers**, 휴대폰은 **Test → Device** 에뮬레이터. 디버그 설정(`forceMapPlan`, `forceMapPlans`, `persistDataInStudio`, `simulateMatchServer`, `logArenaStats`, `fakeRobuxInStudio`, `overtimeAt`, `eventNow`, `fakeVipInStudio`)은 확인 후 원래 값(`nil`/`false`)으로, **`unlockAllSkinsInStudio`는 `true`로**(구매·뽑기를 볼 때만 false), `src/server/AdminConfig.luau`의 `StudioAllAdmins`는 `true`로 되돌리고 커밋하지 마세요. `src/server/CodeList.luau`는 커밋되지 않아요.
 

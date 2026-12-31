@@ -145,6 +145,9 @@ function RoomScreen.new(parent: Instance, localUserId: number, minPlayers: numbe
 		info.Text = if current.isPrivate
 			then Loc.t("room.info.private", { count = #current.members, max = current.maxPlayers })
 			else Loc.t("room.info.public", { count = #current.members, max = current.maxPlayers })
+		if current.skillMode then
+			info.Text = Loc.t("room.info.skill", { info = info.Text })
+		end
 		codeLabel.Visible = current.code ~= nil
 		codeLabel.Text = if current.code then Loc.t("room.code", { code = current.code }) else ""
 

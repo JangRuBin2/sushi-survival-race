@@ -98,6 +98,7 @@ export type Room = {
 	-- 1인 연습 방 (m6-13): 이 맵 하나만 혼자 뛰어요. 비공개·코드 없음이라 목록·참가·빠른 참가에 안 보이고,
 	-- 매치가 끝나면 대기실 대신 방을 닫아요 (RoomService). 보상·순위 없음 (MatchService.runPractice)
 	practiceMapId: string?,
+	skillMode: boolean?, -- 스킬 모드 방 (m6-20). 없으면 일반 모드
 }
 
 export type NewRoomParams = {
@@ -109,6 +110,7 @@ export type NewRoomParams = {
 	slot: number,
 	key: string?,
 	nameIsDefault: boolean?,
+	skillMode: boolean?,
 }
 
 -- Random과 같은 모양 (Rules.Rng)
@@ -164,11 +166,16 @@ function RoomLogic.validateSettings(raw: any): (Types.RoomSettings?, LocText?)
 	if raw.name ~= nil and type(raw.name) ~= "string" then
 		return nil, RoomLogic.message("BadName")
 	end
+	if raw.skillMode ~= nil and type(raw.skillMode) ~= "boolean" then
+		return nil, RoomLogic.message("BadSettings")
+	end
 	return {
 		maxPlayers = maxPlayers,
 		isPrivate = raw.isPrivate,
 		name = RoomLogic.cleanName(raw.name),
-	}, nil
+		skillMode = if raw.skillMode then true else nil,
+	},
+		nil
 end
 
 local function codePattern(): string
@@ -216,6 +223,7 @@ function RoomLogic.newRoom(params: NewRoomParams, host: Types.MemberInfo): Room
 		slot = params.slot,
 		key = params.key,
 		nameIsDefault = if params.nameIsDefault then true else nil,
+		skillMode = if params.skillMode then true else nil,
 	}
 end
 
@@ -347,6 +355,7 @@ function RoomLogic.snapshot(room: Room): Types.RoomSnapshot
 		nameIsDefault = if room.nameIsDefault then true else nil,
 		maxPlayers = room.maxPlayers,
 		isPrivate = room.isPrivate,
+		skillMode = if room.skillMode then true else nil,
 		code = room.code,
 		hostUserId = room.hostUserId,
 		members = members,
@@ -380,6 +389,7 @@ function RoomLogic.listPublic(rooms: { Room }): { Types.RoomListing }
 			nameIsDefault = if room.nameIsDefault then true else nil,
 			maxPlayers = room.maxPlayers,
 			memberCount = #room.members,
+			skillMode = if room.skillMode then true else nil,
 			state = room.state,
 		}
 	end

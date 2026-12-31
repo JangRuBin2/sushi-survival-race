@@ -33,6 +33,8 @@ local ALL: { MapTypes.MapModule } = {
 	require(script.PantryShelfDash), -- m6-05 대형 Race (capacity 40)
 	require(script.LazySusan), -- m6-06 대형 Survival (capacity 40)
 	require(script.BanquetSweep), -- m6-07 대형 Survival (capacity 40)
+	require(script.SurfRace), -- m6-18 스팀판 파도타기
+	require(script.ShariFight), -- m6-19 스팀판 샤리싸움
 }
 
 local byId: { [string]: MapTypes.MapModule } = {}

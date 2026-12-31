@@ -107,7 +107,8 @@ function RespawnCountdown.start(parent: Instance)
 		if shown == nil then
 			-- 처음 보일 때 언어에 맞는 문구를 채워요
 			title.Text = Loc.t("hud.respawn.title")
-			subtitle.Text = Loc.t("hud.respawn.sub")
+			local atCheckpoint = player:GetAttribute(Attributes.Checkpoint) ~= nil -- m6-16
+			subtitle.Text = if atCheckpoint then Loc.t("hud.respawn.checkpoint") else Loc.t("hud.respawn.sub")
 			root.Visible = true
 		end
 		if seconds ~= shown then

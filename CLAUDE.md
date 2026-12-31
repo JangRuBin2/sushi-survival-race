@@ -18,16 +18,17 @@
   - `in-qa`(2026-11-10, 같은 브랜치): **m6-10 천사·악마 스시**(고등어와 같은 등급 — 전설 R$ 199 + 뽑기, 연출 `HolyHalo`·`DemonFlame`).
   - `in-qa`(2026-11-10, 같은 브랜치): **m6-09 마법소녀 스시**(전설 R$ 199 + 뽑기, 오리지널 디자인, 공격 연출 `StarRibbon`).
   - `in-qa`(2026-11-10, 브랜치 `claude/gracious-curie-tl82em`): **m6-08 모두의 공격 + 전설 스킨 4종**(main PR 리뷰 대기, GDD v0.10 — F·L2·모바일 💥 버튼, 반지름 10 튕김 + 1초 넘어짐, 쿨다운 8·면역 2, 스킨은 연출만. 드래곤·용·제트기·섀도 제트 스시 R$ 199 + 뽑기 전설). 아래 "공격 · 연출 규칙". Studio 확인 DEV-SETUP 3-18.
+  - `in-qa`(2026-12-31, 쌓인 브랜치 `claude/m6-15-jelly-motion` → `m6-16-race-checkpoints` → `m6-17-map-textures` → `m6-18-surf-race` → `m6-19-shari-fight` → `m6-20-skill-mode`): 스팀판에서 가져온 말랑한 움직임·Race 체크포인트·바닥 텍스처(id는 사용자가 적음)·새 맵 2개·스킬 모드(GDD v0.11). Studio 확인 DEV-SETUP 3-23.
 - **사용자 차례**: Studio 확인(`docs/DEV-SETUP.md` 3-7~3-18), Future 조명·R15 고정 확인, 기본값 결정, 소리 고르기, Race 완주·한 판 시간 실측(m5-40 AC9·AC12), 코드 목록, 퍼블리시·Match 플레이스·상품 만들기(고등어 R$ 199 포함)·현지화 CSV 업로드, 비공개 테스트. 전체는 **[`docs/USER-TODO.md`](docs/USER-TODO.md)**(결정은 그 파일 "답변 기록").
 - **다음 단계**: 사용자 Studio 확인·플레이테스트 결과 반영(planner가 스펙·GDD, developer가 Config·코드, 영어 뽑기 등급 이름 결정 m5-26 B7 포함) → 비공개 테스트 → 공개. 콘솔 출시는 3-15 확인 뒤 사용자가 켬(USER-TODO C4).
 - 들어간 것: 방 시스템, 한 판 흐름, 관전, 계란초밥 캐릭터(새 기준 몸·작은 움직임), 탈락·우승·소개 연출, 다이브·잡기, 소리(대부분 무음 — 사용자가 id를 고름), 회전초밥집 로비·우승자 단상, DataStore 저장(세션 잠금, 프로필 v3), 밥알 코인·승수·칭호, 휴대폰 UI(터치 버튼 위치 편집), 서버 이동 감시, 로비/매치 플레이스 분리, 스킨 49종·탈의실, 💥 모두의 공격(스킨별 연출, m6-08), 🎫 우승자 뽑기(무료), 로벅스 결제, 결승 연장전, 맵 26개(기존 12개 아트 패스 v2, Race 45~55초 길이, 대형 맵 5개·40명 방), 맵별 조명(Future), 시즌 이벤트·이벤트 재화, 🎁 특별 상품·VIP 패스, 연출 팩 2종, 🎟 코드 보상, 관리자 "🛠" 패널(미리보기·명령), 한국어·영어 현지화(관리자 패널 제외), 게임패드·콘솔 UI(방향키·A·B로 모든 창, TV 안전 여백).
 - 검토 대기 제안서는 `docs/proposals/`(사용자 승인 전, GDD 미반영). 참고 자료 `docs/REFERENCE-*.md` — 맵 아트는 **`docs/REFERENCE-map-art-direction.md`(필수)**, 그 밖에 large-maps(대형 맵·40명, 제안서 `docs/proposals/large-maps.md` — 권장안으로 m6-02~07 구현)·map-production·m5-maps·party-royale·roblox-monetization·final-overtime·console-ui·emotes.
 
-## 맵 풀 (26개, 전부 랜덤 판 풀 — 대형 5개는 예상 인원 12명 이상 라운드만)
+## 맵 풀 (28개, 전부 랜덤 판 풀 — 대형 5개는 예상 인원 12명 이상 라운드만)
 | 종류 | id |
 |---|---|
-| Race (8) | `rotating-belt` 회전 벨트 · `soy-swamp` 간장 늪 & 와사비 산 · `ramen-rapids` 라멘 국물 급류 · `dessert-fridge` 디저트 냉장고 · `bouncy-castle-maze` 방방 미로 · `lantern-bridge` 등불 다리 건너기 · `dish-sink` 깨끗하게! 설거지통 · `space-conveyor` 우주 회전초밥 |
-| Survival (7) | `hot-plate` 뜨거운 철판 · `chef-board` 셰프의 도마 · `tempura-pot` 튀김 냄비 탈출 · `giant-jenga` 와르르 나무 블록 · `cat-cafe-shelves` 고양이 카페 캣타워 · `rice-cooker` 초대형 밥솥 · `fish-market` 수산시장 |
+| Race (9) | `rotating-belt` 회전 벨트 · `soy-swamp` 간장 늪 & 와사비 산 · `ramen-rapids` 라멘 국물 급류 · `dessert-fridge` 디저트 냉장고 · `bouncy-castle-maze` 방방 미로 · `lantern-bridge` 등불 다리 건너기 · `dish-sink` 깨끗하게! 설거지통 · `space-conveyor` 우주 회전초밥 · `surf-race` 파도타기 |
+| Survival (8) | `hot-plate` 뜨거운 철판 · `chef-board` 셰프의 도마 · `tempura-pot` 튀김 냄비 탈출 · `giant-jenga` 와르르 나무 블록 · `cat-cafe-shelves` 고양이 카페 캣타워 · `rice-cooker` 초대형 밥솥 · `fish-market` 수산시장 · `shari-fight` 샤리싸움(공격 버튼 = 밥풀 던지기) |
 | 대형 Race (3, m6) | `sushi-counter-crossing` 초밥집 카운터 대횡단 · `bento-door-dash` 도시락 뚜껑 대탈출 · `pantry-shelf-dash` 팬트리 선반 대질주 |
 | 대형 Survival (2, m6) | `lazy-susan` 중식당 회전 원판 · `banquet-sweep` 연회상 쟁반 쓸기 |
 | Final (6) | `skewer-showdown` 회전 꼬치 쇼다운 · `ikura-bombs` 연어알 폭탄 접시 · `tug-of-war-platform` 줄다리기 발판 · `claw-machine-prize` 인형뽑기 기계 속 · `tea-garden` 찻잎 정원 · `onsen-claw` 온천탕 인형뽑기 |
@@ -55,6 +56,7 @@
 - **특정 작품 캐릭터를 닮은 요청**(메가트론 → 오리지널 제트기 m6-08, 세일러문을 닮은 그림 → 오리지널 마법소녀 m6-09)은 장르만 쓰고 이름·상징·배색을 바꾼 오리지널로 만든다. 그런 그림은 저장소에 넣지 않고, 작품 이름이 없음을 테스트로 고정한다.
 - **스킨은 연출만**: 스킨 → 연출은 `AttackFxLogic.STYLE_BY_SKIN` 표 하나, 그리기는 클라이언트 `AttackFxController`(이 클라이언트 전용 Anchored 파츠, 연출마다 폴더째 정리, 동시 6·거리 150). 넘어짐 "@_@"는 기존 `PlatformStand` 처리가 한다. 캐릭터 실제 비행은 넣지 않는다(판정 붕괴).
 - **🧨 다이너마이트 라운드**(m6-12): 결승 아닌 Race의 `Config.Dynamite.UniqueChance`(10%)만 유니크 라운드(`RoundService.modifierOf`, 맵 속성 `RoundModifier`) → `DynamiteService`가 아이템을 떨어뜨리고, 들고 있으면 `AttackInput`이 점화(`tryLight`가 공격보다 먼저). 폭발은 `RoundService.sendToStart`(Race 부활 흐름) 또는 공용 `Knockback`. 누구나 쓰는 아이템이라 스킨 id는 연출(`DynamiteFxController`)에만. 스펙 `docs/specs/m6-12-dynamite-round.md`.
+- **스킬 모드**(m6-20, 방 설정 `skillMode`): `RoundService.prepareRound`가 라운드마다 스킬을 나눠 주고(`skillOf`) 판정은 `SkillService` + 순수 `SkillLogic`. 맞은 뒤 면역은 공격과 공유(`AttackService.markHit`). 판정에 스킨 id 금지는 공격과 같다.
 - 터치 버튼은 4개(`TouchLayoutLogic.NAMES`에 `attack`, 저장 모양 v1 + 선택 칸 — 예전 3버튼 저장값 호환).
 - 자세한 구조·새 연출 더하는 법: **`docs/REFERENCE-attack-fx.md`**.
 
@@ -120,7 +122,7 @@ src/
     DataService          # 프로필 DataStore(PlayerData_v1), 세션 잠금, update/saveNow/onLoaded/setViewExtra, SaveSettings(칸별 간격)
     PlaceService  PlaceBackend  RoomDirectory  RoomService(forceStart)  MatchService(setNextPlan)  MatchEvents
     RoundService         # prepareRound → run/cancel. 맵 Model에 Arena 태그, 결승 연장전 루프
-    EliminationService  CharacterUtil  AppearanceService  GrabService  AttackService(m6-08)  DynamiteService  Knockback(m6-12)  MovementGuardService
+    EliminationService  CharacterUtil  AppearanceService  GrabService  AttackService(m6-08)  SkillService(스킬 모드, m6-20)  DynamiteService  Knockback(m6-12)  MovementGuardService
     LobbyService         # 로비 건물·조명·단상·시즌 장식 (Match 역할이면 안 지음)
     RewardService        # 코인·승수·칭호·이벤트 재화 (MatchEvents 구독)
     ShopService          # EquipSkin, BuyWithCoins, BuyWithTokens, DrawTicket(🎫 뽑기, m5-31), 장착 resolver, 미리보기 슬롯, isLocked, Studio 전부 입기
@@ -141,7 +143,7 @@ src/
                          # WorldTextController(서버 월드 글씨 → Loc, m5-26), AttackFxController(스킨별 공격 연출·전투 가면, m6-08), DynamiteFxController(🧨 표시·폭발, m6-12)
     input/               # Dive*, Grab*, Attack*(m6-08), IceController(얼음 관성, m5-06), TouchLayoutController(점프·다이브·잡기·공격 배치, m5-41)
   shared/            -> ReplicatedStorage.Shared
-    Config  Remotes(RemoteFunction 17 + RemoteEvent 14 = 31)  Types  Attributes   # 공용 파일
+    Config  Remotes(RemoteFunction 17 + RemoteEvent 16 = 33)  Types  Attributes   # 공용 파일
     Rules  RoundLogic  RoomLogic  SpectateLogic  Cleanup  CameraPriority
     SushiBody  SushiConceptSample(콘셉트 몸)  ConceptMackerel  SushiPose  PartMath  CharacterAnimLogic   # 캐릭터 몸·움직임
     Skins  ShopLogic  DrawLogic  DrawScreenLayout  ReceiptLogic  Seasons  Offers  OfferLogic  FxCatalog  CodeLogic  AdminLogic
@@ -153,7 +155,7 @@ src/
     maps/
       init.luau  MapTypes.luau                     # 맵 풀(ALL), 공통 인터페이스 + validate
       MapKit  MapKitLogic(Standard·Extended·Large 예산)  MapKitShapes  MapFxPresets  MapDecorAnimLogic  MapDecorTags  MapLighting  MapLightingLogic  MapSfx  MapSfxLogic
-      <Map>.luau (+ <Map>Layout / <Map>Logic / <Map>Art)   # 맵 26개 (위 표). 판정 상수는 Layout, 순수 계산은 Logic, 장식은 Art
+      <Map>.luau (+ <Map>Layout / <Map>Logic / <Map>Art)   # 맵 28개 (위 표). 판정 상수는 Layout, 순수 계산은 Logic, 장식은 Art
 tests/               # 순수 로직·가짜 Roblox 테스트 (177개 파일 2563개, 2026-11-10 m6-08~12 브랜치). spec 하나: `lune run tests/run-one <이름>.spec`. init.luau 실행기, lib/, fixtures/
 docs/
   GDD.md  WORKFLOW.md  CHANGELOG.md  DEV-SETUP.md  USER-TODO.md  REFERENCE-*.md
@@ -171,7 +173,8 @@ export type MapModule = {
   start: (ctx: RoundContext) -> (),          -- 장애물 가동, 판정 → ctx.pass / ctx.eliminate
   cleanup: ((ctx: RoundContext) -> ())?,     -- ctx.cleanup에 안 넣은 것만
   overtime: ((ctx: RoundContext, info: OvertimeInfo) -> ())?,  -- 결승 연장전. kind == "Final"이면 필수
-  inPool: boolean?,                          -- false면 랜덤 판에서 빠짐(강제 플랜·Maps.get만). 지금 26개 모두 풀
+  attack: ((ctx: RoundContext, player: Player) -> boolean)?,  -- 이 맵만의 공격 (m6-19). true면 보통 공격 안 나감
+  inPool: boolean?,                          -- false면 랜덤 판에서 빠짐(강제 플랜·Maps.get만). 지금 28개 모두 풀
   lighting: MapLighting.MapLighting?,        -- 맵 조명 분위기 (m5-23). 보통 Art.LIGHTING
   capacity: number?, minPlayers: number?,    -- 받을 인원(없으면 24)·최소 예상 인원(m6-02, 대형 맵 40·12)
 }

@@ -61,6 +61,9 @@ Config.TimeLimit = {
 Config.Race = {
 	Respawn = true,
 	RespawnDelay = 3, -- 떨어진 뒤 다시 출발할 때까지(초). 화면 가운데 카운트다운
+	-- 체크포인트 (m6-16): 지나온 체크포인트가 있으면 출발점 대신 거기서 다시 달려요. false면 늘 출발점 (m6-01 규칙)
+	Checkpoints = true,
+	CheckpointConfirm = 0.5, -- 지난 뒤 이만큼 이동 감시에 안 걸려야 인정해요(초)
 }
 
 -- 결승 연장전 (m5-01, GDD 5.2). 연장전 시작 = 결승 맵의 시간 제한(Config.TimeLimit.Final 또는 map.timeLimit)
@@ -127,6 +130,30 @@ Config.Attack = {
 	MoveExempt = 1.5, -- 맞은 사람 이동 감시 면제(초)
 	FxMaxConcurrent = 6, -- 한 화면에서 동시에 그리는 공격 연출 수
 	FxMaxDistance = 150, -- 이보다 먼 공격 연출은 그리지 않아요
+}
+
+-- 스킬 모드 (GDD 6, m6-20). 방 설정이 스킬 모드일 때만 라운드마다 무작위 스킬 하나 — 스킨과 무관.
+-- 수치는 스팀판(미터)을 공격과 같은 비율(×3.57)로 옮긴 기본값, 플레이테스트 후 조정.
+Config.Skill = {
+	MissileSpeed = 64, -- 미사일 속도 (studs/s)
+	MissileRange = 107, -- 날아가는 거리
+	MissileHitRadius = 2.5, -- 미사일이 지나간 선과 HumanoidRootPart 사이가 이 안이면 맞아요
+	MissileKnockHorizontal = 36,
+	MissileKnockUp = 16,
+	MissileStun = 1.5, -- 넘어짐(초)
+	MissileCooldown = 10, -- 다시 쓰기까지(초)
+	BreathRange = 20, -- 간장 브레스 거리
+	BreathHalfAngle = 35, -- 부채꼴 반각(도)
+	BreathHeight = 7, -- 높이 차가 이보다 크면 안 맞아요
+	BreathDuration = 1.2, -- 뿜는 시간(초)
+	BreathKnockHorizontal = 27,
+	BreathKnockUp = 11,
+	BreathStun = 1.0,
+	BreathCooldown = 12,
+	KnockHold = 0.12, -- LinearVelocity를 거는 시간(초)
+	MoveExemptExtra = 0.5, -- 이동 감시 면제 = 넘어짐 + 이만큼(초)
+	InputMinInterval = 0.2, -- SkillInput 요청 간격 제한(초)
+	FxMaxDistance = 220, -- 이보다 먼 연출은 그리지 않아요
 }
 
 -- 다이너마이트 맵 아이템 (GDD 6, m6-12). 누구나 줍는 아이템 — 스킨과 무관(다이너마이트 스시는 연출만).

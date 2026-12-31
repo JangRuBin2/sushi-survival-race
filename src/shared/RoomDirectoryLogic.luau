@@ -22,6 +22,7 @@ export type Entry = {
 	memberCount: number,
 	state: Types.RoomState,
 	updatedAt: number,
+	skillMode: boolean?, -- m6-20
 }
 
 -- 비공개 방 코드 항목 (SortedMap "RoomCodes", 키 = 코드)
@@ -86,6 +87,7 @@ function RoomDirectoryLogic.readEntry(raw: any): Entry?
 		memberCount = raw.memberCount,
 		state = raw.state,
 		updatedAt = raw.updatedAt,
+		skillMode = if raw.skillMode == true then true else nil,
 	}
 end
 
@@ -124,6 +126,7 @@ function RoomDirectoryLogic.entryFor(room: RoomLogic.Room, jobId: string, now: n
 		memberCount = #room.members,
 		state = room.state,
 		updatedAt = now,
+		skillMode = if room.skillMode then true else nil,
 	}
 end
 
@@ -202,6 +205,7 @@ function RoomDirectoryLogic.merge(
 			memberCount = entry.memberCount,
 			state = entry.state,
 			remote = true,
+			skillMode = entry.skillMode,
 		})
 	end
 	return result

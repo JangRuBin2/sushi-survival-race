@@ -448,9 +448,10 @@ return function(t: Test.Test)
 		-- m6-08이 AttackInput·AttackFx를 더해 29개 (RemoteFunction 16 + RemoteEvent 13)
 		-- m6-12가 DynamiteFx를 더해 30개 (RemoteFunction 16 + RemoteEvent 14)
 		-- m6-13이 StartPractice를 더해 31개
-		t.eq(eventCount + functionCount, 31)
+		-- m6-20이 SkillInput·SkillFx를 더해 33개
+		t.eq(eventCount + functionCount, 33)
 		t.eq(functionCount, 17)
-		t.eq(eventCount, 14)
+		t.eq(eventCount, 16)
 	end)
 
 	t.test("Types: Settings·ProfileView·RewardReason·RewardGrant", function()

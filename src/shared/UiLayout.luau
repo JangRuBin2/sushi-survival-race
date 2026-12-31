@@ -124,6 +124,37 @@ function UiLayout.touchButtons(width: number, height: number, jump: Rect?): Touc
 	return { jump = j, dive = dive, grab = grab, attack = attack }
 end
 
+-- 스킬 버튼 (m6-20, 스킬 모드 라운드에만 보여요): 다이브 왼쪽 → 공격 왼쪽 → 공격 위 → 잡기 위 순으로,
+-- 다른 버튼과 안 겹치고 이동 조이스틱 자리(왼쪽 40%)·위쪽 금지 띠를 피하는 첫 자리. 버튼 위치 편집에는 없고 편집한 배치를 따라가요.
+function UiLayout.skillButton(width: number, height: number, buttons: TouchButtons): Rect
+	local list = { buttons.jump, buttons.dive, buttons.grab, buttons.attack }
+	local gap = UiLayout.MIN_TOUCH_GAP
+	local function spots(size: number): { Rect }
+		local dive, attack, grab, jump = buttons.dive, buttons.attack, buttons.grab, buttons.jump
+		return {
+			{ x = dive.x - gap - size, y = dive.y + (dive.size - size) / 2, size = size },
+			{ x = attack.x - gap - size, y = attack.y + (attack.size - size) / 2, size = size },
+			{ x = attack.x + (attack.size - size) / 2, y = attack.y - gap - size, size = size },
+			{ x = grab.x + (grab.size - size) / 2, y = grab.y - gap - size, size = size },
+			{ x = jump.x - gap - size, y = jump.y + (jump.size - size) / 2, size = size },
+		}
+	end
+	local top = height * UiLayout.TOUCH_TOP_FORBIDDEN
+	for _, scale in { 1, 0.75 } do
+		local size = math.max(Config.Ui.MinTouchSize, math.floor(buttons.attack.size * scale + 0.5))
+		for _, spot in spots(size) do
+			local ok = spot.x >= width * 0.4 and spot.y >= top and UiLayout.inside(spot, width, height)
+			for _, other in list do
+				ok = ok and UiLayout.gapBetween(spot, other) >= gap
+			end
+			if ok then
+				return spot
+			end
+		end
+	end
+	return spots(Config.Ui.MinTouchSize)[1]
+end
+
 -- compact 관전 ◀ ▶: 아래쪽 양 끝, 오른쪽 터치 버튼 묶음(가장 위 버튼) 바로 위 높이 (화면 픽셀)
 -- buttons(m5-41 편집한 배치)가 높아 위에 자리가 없으면 위쪽 금지 띠 바로 아래로, 거기서 버튼과 겹치면
 -- 오른쪽 화살표를 버튼 묶음 왼쪽으로 옮겨요.

@@ -57,6 +57,7 @@ export type Input = {
 	riseSpeed: number, -- 올라가는 속도 (studs/s, 공중이고 올라갈 때만 양수, 아니면 0)
 	landTime: number?, -- 착지 뒤 지난 시간 (찌그러짐 중이면), 아니면 nil
 	landStrength: number, -- 0~1, 떨어지던 속도로 정한 찌그러짐 세기
+	jellyY: number?, -- 쫀득 스프링 몸 높이 (JellyMotionLogic, m6-15). 있으면 늘어남·찌그러짐 곡선 대신 써요
 }
 
 local function clamp(x: number, lo: number, hi: number): number
@@ -109,7 +110,7 @@ function CharacterAnimLogic.pose(input: Input): Pose
 	local stretch = A.stretch(input.riseSpeed)
 	local squash = if input.landTime then A.squash(input.landTime, input.landStrength) else 0
 	local breath = if input.knocked then 0 else A.breath(input.time, input.idle)
-	local bodyY = breath + stretch * A.STRETCH_RISE - squash
+	local bodyY = breath + (input.jellyY or (stretch * A.STRETCH_RISE - squash))
 
 	-- 발: 몸이 오르내린 만큼 반대로 (땅에 붙어 보이게) + 걷기 걸음. 공중이면 아래로 매달려요.
 	local ground = -(input.bounce + bodyY)

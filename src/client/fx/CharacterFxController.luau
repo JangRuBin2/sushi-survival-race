@@ -10,6 +10,8 @@
 --   탈락 연출로 숨겨진 캐릭터(LocalTransparencyModifier = 1, m3-03)에는 아무것도 하지 않고 이름표도 숨겨요.
 --   작은 움직임(m5-25, CharacterAnimLogic): 숨쉬기·깜빡임·점프 늘어남·착지 찌그러짐·걸음. 눈·감은 눈·발은
 --   SushiBody가 Motor6D(PART_JOINT_NAME)로 붙여 둬서 그 Transform만 바꿔요. 카메라에서 DETAIL_DISTANCE보다 멀면 꺼요.
+--   쫀득 움직임(m6-15, JellyMotionLogic): 착지 출렁임·출발/정지 기울기 스프링. SushiJoint.Transform에 더하고 파츠 크기는
+--   안 바꿔요. DETAIL_DISTANCE보다 멀거나 숨겨지면 쉬는 자세로 되돌려요.
 --   팔(m5-27): ArmLeft/ArmRight 관절이 있는 스킨(실험 스킨 concept-salmon)만 걸을 때 어깨를 축으로 앞뒤로 흔들어요.
 --   관절이 없는 파츠 이름은 그냥 건너뛰어요 (어떤 스킨이든 오류 없음).
 --   물고기 팔딱(m5-32): 고등어 관절(FishRoot 등, FishRig)이 있는 Model만 — 살랑·가끔 팔딱·달리기 꼬리·점프 아치·
@@ -24,6 +26,7 @@ local Workspace = game:GetService("Workspace")
 
 local Attributes = require(ReplicatedStorage.Shared.Attributes)
 local CharacterAnimLogic = require(ReplicatedStorage.Shared.CharacterAnimLogic)
+local JellyMotionLogic = require(ReplicatedStorage.Shared.JellyMotionLogic)
 local ProfileSchema = require(ReplicatedStorage.Shared.ProfileSchema)
 local SushiBody = require(ReplicatedStorage.Shared.SushiBody)
 local Loc = require(script.Parent.Parent.Loc)
@@ -50,6 +53,8 @@ local LIE_HEIGHT = 1.8 -- 누웠을 때 Body 중심 높이 (토핑 폭 3.8의 �
 local SHAKE_RATE = 45
 local SHAKE_ANGLE = math.rad(7)
 local GROUND_RAY = 8
+local UPRIGHT_DOT = 0.7 -- 루트가 이보다 기울면 (다이브로 엎드림) 서 있지 않은 것
+local SOLE_OFFSET = SushiBody.GROUND_OFFSET -- 쫀득 기울기의 축 (발바닥)
 local DEFAULT_GROUND_BELOW_ROOT = 3
 local DIZZY_TEXT = "@_@"
 local DIZZY_SPIN = 360 -- 도/초
@@ -89,6 +94,8 @@ type State = {
 	clock: number,
 	idle: number,
 	joints: Joints?,
+	jelly: JellyMotionLogic.State, -- m6-15
+	upright: boolean,
 	walk: number, -- 0~MAX_WALK_FACTOR, 부드럽게 따라가요
 	phase: number,
 	lie: number, -- 0(서 있음) ~ 1(누움)
@@ -124,6 +131,8 @@ local function newState(): State
 		clock = math.random() * 10,
 		idle = 1,
 		joints = nil,
+		jelly = JellyMotionLogic.newState(),
+		upright = true,
 		walk = 0,
 		phase = 0,
 		lie = 0,
@@ -437,6 +446,7 @@ local function update(character: Model, state: State, dt: number, localCharacter
 	if hidden and character ~= localCharacter then
 		joint.Transform = CFrame.identity
 		resetJoints(state.joints)
+		JellyMotionLogic.reset(state.jelly)
 		removeDizzy(state)
 		state.knocked = humanoid.PlatformStand and not root.Anchored
 		state.lastPos = nil
@@ -448,12 +458,16 @@ local function update(character: Model, state: State, dt: number, localCharacter
 	-- 속도 (다른 사람 캐릭터도 같은 방식으로: 위치 변화)
 	local pos = root.Position
 	local speed, speedY = 0, 0
+	local velX, velZ = 0, 0
 	if state.lastPos and dt > 0 then
 		local delta = (pos - (state.lastPos :: Vector3)) / dt
 		if delta.Magnitude < TELEPORT_SPEED then
 			speed = Vector3.new(delta.X, 0, delta.Z).Magnitude
 			speedY = math.abs(delta.Y)
 			state.vy = delta.Y
+			velX, velZ = delta.X, delta.Z
+		else
+			JellyMotionLogic.reset(state.jelly)
 		end
 	end
 	state.lastPos = pos
@@ -463,6 +477,8 @@ local function update(character: Model, state: State, dt: number, localCharacter
 	if knocked and not state.knocked then
 		state.knockTime = 0
 		Sfx.play("Knockdown", root)
+	elseif state.knocked and not knocked then
+		JellyMotionLogic.getUp(state.jelly)
 	end
 	state.knocked = knocked
 	if knocked then
@@ -493,6 +509,7 @@ local function update(character: Model, state: State, dt: number, localCharacter
 		-- 내 캐릭터 1인칭: 보이지 않으니 자세는 그대로 두고 표시만 정리
 		joint.Transform = CFrame.identity
 		resetJoints(state.joints)
+		JellyMotionLogic.reset(state.jelly)
 		removeDizzy(state)
 		return
 	end
@@ -505,12 +522,19 @@ local function update(character: Model, state: State, dt: number, localCharacter
 	local joints = state.joints :: Joints
 	state.clock += dt
 	local inAir = not knocked and speedY > MAX_AIR_SPEED_Y
+	local jelly = state.jelly
 	if inAir then
+		if not state.airborne and state.vy > JellyMotionLogic.JUMP_MIN_RISE then
+			JellyMotionLogic.jump(jelly)
+		end
 		if state.vy < 0 then
 			state.fallSpeed = math.max(state.fallSpeed, -state.vy)
 		end
 	elseif state.airborne then
 		state.landStrength = CharacterAnimLogic.landStrength(state.fallSpeed)
+		if not knocked then
+			JellyMotionLogic.land(jelly, state.fallSpeed)
+		end
 		state.landTime = if state.landStrength > 0 then 0 else nil
 		state.fallSpeed = 0
 		-- 물고기 착지 팔딱 (m5-32): 찌그러짐과 같은 세기, 더 길게 따로 세요
@@ -547,7 +571,28 @@ local function update(character: Model, state: State, dt: number, localCharacter
 	local camera = Workspace.CurrentCamera
 	local near = camera == nil or (camera.CFrame.Position - pos).Magnitude <= CharacterAnimLogic.DETAIL_DISTANCE
 	local bodyY = 0
+	local leanCf = CFrame.identity
 	if near then
+		-- 쫀득 움직임 (m6-15): 다이브로 엎드리는 순간 한 번 늘어나고, 엎드리거나 넘어진 동안은 기울기를 꺼요
+		local upright = root.CFrame.UpVector.Y >= UPRIGHT_DOT
+		if state.upright and not upright and not knocked then
+			JellyMotionLogic.dive(jelly)
+		end
+		state.upright = upright
+		local look = yawOnly(root.CFrame).LookVector
+		JellyMotionLogic.step(jelly, {
+			velX = velX,
+			velZ = velZ,
+			lookX = look.X,
+			lookZ = look.Z,
+			vy = state.vy,
+			airborne = inAir,
+			upright = upright and not knocked,
+		}, dt)
+		-- 앞은 -Z라 앞으로 숙이면 X축 -, 오른쪽으로 기울면 Z축 -
+		leanCf = CFrame.new(0, -SOLE_OFFSET, 0)
+			* CFrame.Angles(-jelly.pitch, 0, -jelly.roll)
+			* CFrame.new(0, SOLE_OFFSET, 0)
 		local pose = CharacterAnimLogic.pose({
 			time = state.clock,
 			idle = state.idle,
@@ -559,6 +604,7 @@ local function update(character: Model, state: State, dt: number, localCharacter
 			riseSpeed = if inAir and state.vy > 0 then state.vy else 0,
 			landTime = state.landTime,
 			landStrength = state.landStrength,
+			jellyY = jelly.body,
 		})
 		bodyY = pose.bodyY
 		for _, eye in joints.eyes do
@@ -576,9 +622,10 @@ local function update(character: Model, state: State, dt: number, localCharacter
 		end
 	else
 		resetJoints(joints)
+		JellyMotionLogic.reset(jelly)
 	end
 
-	local transform = CFrame.new(0, bodyY, 0) * walkCf
+	local transform = leanCf * CFrame.new(0, bodyY, 0) * walkCf
 	if state.lie > 0 then
 		-- 바닥에 옆으로 누워 바르르: 월드 기준 목표 자세를 관절 공간으로 바꿔요
 		local shake = math.sin(state.knockTime * SHAKE_RATE) * SHAKE_ANGLE
@@ -588,7 +635,7 @@ local function update(character: Model, state: State, dt: number, localCharacter
 			* CFrame.Angles(wobble, 0, math.rad(90) + shake)
 		local base = root.CFrame * joint.C0
 		local lieCf = base:Inverse() * worldTarget
-		transform = walkCf:Lerp(lieCf, state.lie)
+		transform = transform:Lerp(lieCf, state.lie)
 	end
 	joint.Transform = transform
 

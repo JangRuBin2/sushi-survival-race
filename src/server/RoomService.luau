@@ -316,7 +316,7 @@ end
 
 type CreateParams = {
 	roomId: string,
-	settings: { maxPlayers: number, isPrivate: boolean },
+	settings: { maxPlayers: number, isPrivate: boolean, skillMode: boolean? },
 	name: string,
 	nameIsDefault: boolean?, -- m5-26: name은 방장 DisplayName (클라이언트가 기본 이름으로 보여 줘요)
 	code: string?,
@@ -333,6 +333,7 @@ local function insertRoom(params: CreateParams): Room
 		name = params.name,
 		maxPlayers = params.settings.maxPlayers,
 		isPrivate = params.settings.isPrivate,
+		skillMode = params.settings.skillMode,
 		code = params.code,
 		slot = slot,
 		key = key,

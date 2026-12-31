@@ -30,6 +30,9 @@ local Attributes = {
 	-- 출발점에서 다시 달리기 시작하는 시각. 부활을 기다리는 동안만 있고 다시 출발하거나 라운드가 끝나면 지워요.
 	-- 클라이언트 RespawnCountdown이 화면 가운데 카운트다운으로만 써요 — 권한·판정에는 쓰지 않아요.
 	RespawnAt = "RespawnAt",
+	-- number (서버 RoundService만, m6-16): 이번 라운드에서 지나온 마지막 체크포인트 번호. 없으면 출발점에서 부활해요.
+	-- 화면 알림·카운트다운 문구에만 써요 — 부활 자리는 서버 표로 정해요.
+	Checkpoint = "Checkpoint",
 
 	-- Player (서버 AttackService만 달아요, m6-08). number (workspace:GetServerTimeNow() 기준): 다음 공격을 쓸 수 있는 시각.
 	-- 클라이언트 공격 버튼의 남은 초 표시에만 써요 — 쿨다운 판단은 서버 AttackLogic 북으로만 해요.

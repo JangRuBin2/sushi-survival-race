@@ -28,6 +28,8 @@
 -- 기다리는 동안 Player 속성 Attributes.RespawnAt(서버 시각)을 달아 화면 카운트다운을 띄우고, 맵(getRacers)·잡기
 -- (activeRoomOf)·이동 감시(placedRoomOf)에는 레이서로 안 보여요. 정원 마감·시간 종료면 평소처럼 남은 사람이 탈락하고
 -- (부활 대기 중이면 출발점 진행도로 순위), 방·게임을 나간 사람과 캐릭터가 끝내 안 생긴 사람은 부활 없이 탈락이에요.
+-- 체크포인트 (m6-16): 지나온 체크포인트가 있으면 부활 자리와 순위 기준이 출발점 대신 거기예요. 기다리는 동안은 달리는 사람을
+-- 막지 않게 체크포인트 위 공중에 고정해요. 다이너마이트 폭발(sendHome)은 체크포인트를 지우고 출발점으로 보내요.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -40,6 +42,7 @@ local Types = require(ReplicatedStorage.Shared.Types)
 local Attributes = require(ReplicatedStorage.Shared.Attributes)
 local Cleanup = require(ReplicatedStorage.Shared.Cleanup)
 local Maps = require(ReplicatedStorage.Shared.maps)
+local Checkpoints = require(ReplicatedStorage.Shared.maps.Checkpoints)
 local MapDecorTags = require(ReplicatedStorage.Shared.maps.MapDecorTags)
 local MapSfx = require(ReplicatedStorage.Shared.maps.MapSfx)
 local MapSfxLogic = require(ReplicatedStorage.Shared.maps.MapSfxLogic)
@@ -70,6 +73,9 @@ export type PrepareArgs = {
 	practice: boolean?, -- 1인 연습 (m6-13): 마지막 라운드여도 결승이 아니에요 (Race 부활, 우승 없음)
 }
 
+-- 사람을 세우는 자리: 스폰 파츠 또는 체크포인트 (CFrame만 봐요)
+type Stand = { CFrame: CFrame }
+
 export type PreparedRound = {
 	racerCount: () -> number, -- 아직 통과/탈락하지 않은 레이서 수
 	run: (targetCount: number) -> RoundResult,
@@ -78,6 +84,7 @@ export type PreparedRound = {
 
 local SPAWN_WAIT_TIMEOUT = 5
 local SPAWN_LIFT = Vector3.new(0, 3, 0)
+local CHECKPOINT_HOLD_LIFT = Vector3.new(0, 12, 0) -- 체크포인트 부활 대기 높이 (점프한 사람과도 안 부딪히게)
 local GROUND_SAMPLE = 0.1 -- 마지막으로 땅을 밟은 위치를 기록하는 간격(초)
 
 local roundProgressEvent: RemoteEvent
@@ -219,6 +226,15 @@ function RoundService.prepareRound(args: PrepareArgs): PreparedRound
 		-- 결승은 맵 종류가 아니라 매치의 마지막 라운드예요 (B8).
 		local isFinal = args.roundIndex == args.roundCount and not args.practice
 		local mode = RoundLogic.modeFor(map.kind, isFinal)
+		-- 체크포인트 (m6-16)는 부활이 있는 Race 라운드에서만
+		local checkpoints = if mode == "Race"
+				and Config.Race.Respawn
+				and Config.Race.Checkpoints
+			then Checkpoints.of(map.id)
+			else {}
+		if #checkpoints > 0 then
+			Checkpoints.buildMarkers(model, map.id, origin)
+		end
 		-- 유니크 라운드 (m6-12): 결승 아닌 Race에서 Config.Dynamite.UniqueChance 확률로 "다이너마이트 라운드"
 		if
 			Config.Dynamite.Enabled
@@ -256,16 +272,67 @@ function RoundService.prepareRound(args: PrepareArgs): PreparedRound
 		local unwatchOf: { [number]: () -> () } = {}
 		local respawnEnabled = Config.Race.Respawn == true
 		local respawnDelay = Config.Race.RespawnDelay
+		-- 체크포인트 (m6-16): 인정된 번호, 확인 중인 번호와 지난 시각, 자리 순서
+		local checkpointOf: { [number]: number } = {}
+		local candidateOf: { [number]: { index: number, at: number } } = {}
+		local orderOf: { [number]: number } = {}
+		for i, player in args.players do
+			orderOf[player.UserId] = i
+		end
+
+		local function setCheckpoint(userId: number, index: number?)
+			checkpointOf[userId] = index
+			local player = playersById[userId]
+			if player and player:GetAttribute(Attributes.Checkpoint) ~= index then
+				player:SetAttribute(Attributes.Checkpoint, index)
+			end
+		end
+		cleanup:add(function()
+			for _, player in args.players do
+				player:SetAttribute(Attributes.Checkpoint, nil)
+			end
+		end)
+
+		-- 다시 설 자리: 지나온 체크포인트, 없으면 처음 받은 스폰
+		local function standOf(userId: number): Stand?
+			local index = checkpointOf[userId]
+			local point = index and checkpoints[index]
+			if point then
+				local x = Checkpoints.slot(point, orderOf[userId] or 1)
+				return { CFrame = origin * CFrame.new(x, point.y + 0.1, point.z) }
+			end
+			return spawnOf[userId] :: any
+		end
+
+		-- 땅을 밟고 지난 체크포인트를 CheckpointConfirm초 뒤에 인정해요 (그사이 이동 감시에 걸리면 버려요)
+		local function updateCheckpoint(userId: number, player: Player, groundedZ: number?)
+			if #checkpoints == 0 then
+				return
+			end
+			local current = checkpointOf[userId] or 0
+			local candidate = candidateOf[userId]
+			if candidate and os.clock() - candidate.at >= Config.Race.CheckpointConfirm then
+				candidateOf[userId] = nil
+				if passAllowed(player) and candidate.index > current then
+					setCheckpoint(userId, candidate.index)
+				end
+			elseif candidate == nil and groundedZ then
+				local index = Checkpoints.reached(checkpoints, current, groundedZ)
+				if index > current then
+					candidateOf[userId] = { index = index, at = os.clock() }
+				end
+			end
+		end
 
 		-- 점수가 클수록 잘한 거예요. Race 맵은 코스 진행도(origin의 로컬 -Z, MapTypes 문서),
 		-- 그 밖(Survival·결승)은 높이. 캐릭터가 없으면 가장 낮은 점수.
 		local scoreByProgress = map.kind == "Race"
 		local function scoreOf(userId: number): number
 			local player = playersById[userId]
-			local spawnPart = spawnOf[userId]
-			if respawning[userId] and spawnPart and scoreByProgress then
-				-- 부활 대기 중이면 캐릭터가 로비(리셋)나 출발점에 있어요 — 출발점 진행도로 쳐요 (m6-01)
-				return -origin:PointToObjectSpace(spawnPart.Position).Z
+			local stand = standOf(userId)
+			if respawning[userId] and stand and scoreByProgress then
+				-- 부활 대기 중이면 캐릭터가 로비(리셋)나 부활 자리에 있어요 — 부활 자리 진행도로 쳐요 (m6-01, m6-16)
+				return -origin:PointToObjectSpace(stand.CFrame.Position).Z
 			end
 			local root = player and rootOf(player)
 			if root == nil then
@@ -492,7 +559,7 @@ function RoundService.prepareRound(args: PrepareArgs): PreparedRound
 		end
 
 		-- 살아 있는 캐릭터를 스폰 위에 세우고 감시를 달아요 (출발 전이면 잠근 채, 출발 뒤면 바로 달릴 수 있게).
-		local function standOn(player: Player, character: Model, spawn: BasePart)
+		local function standOn(player: Player, character: Model, spawn: Stand)
 			local humanoid = character:FindFirstChildOfClass("Humanoid") :: Humanoid
 			local root = character:FindFirstChild("HumanoidRootPart") :: BasePart
 			root.Anchored = false
@@ -523,14 +590,15 @@ function RoundService.prepareRound(args: PrepareArgs): PreparedRound
 				queueFall(player.UserId, -math.huge, "Reset", nil, nil, true)
 				return
 			end
-			standOn(player, character, spawn)
+			standOn(player, character, spawn :: any)
 		end
 
 		-- Race 부활 (m6-01, GDD 4): 낙하는 바로 출발점에 세워 고정하고, 리셋·사망은 리스폰된 새 캐릭터를 기다려요.
 		-- RespawnDelay초 뒤 그 자리에서 다시 달려요. 그동안 맵·잡기·이동 감시에는 레이서로 안 보여요.
 		startRespawn = function(userId: number, cause: RoundLogic.FallCause)
 			local player = playersById[userId]
-			local spawn = spawnOf[userId]
+			candidateOf[userId] = nil -- 확인이 안 끝난 체크포인트는 버려요 (m6-16)
+			local spawn = standOf(userId)
 			if player == nil or spawn == nil then
 				queueFall(userId, -math.huge, cause, nil, nil, true)
 				return
@@ -548,7 +616,8 @@ function RoundService.prepareRound(args: PrepareArgs): PreparedRound
 					lockMovement(humanoid)
 					root.AssemblyLinearVelocity = Vector3.zero
 					MoveExempt.mark(character, respawnDelay + 1)
-					character:PivotTo(spawn.CFrame + SPAWN_LIFT)
+					local lift = if checkpointOf[userId] then SPAWN_LIFT + CHECKPOINT_HOLD_LIFT else SPAWN_LIFT
+					character:PivotTo(spawn.CFrame + lift)
 					root.Anchored = true
 				end
 			end
@@ -587,6 +656,7 @@ function RoundService.prepareRound(args: PrepareArgs): PreparedRound
 			then
 				return false
 			end
+			setCheckpoint(userId, nil) -- 폭발은 체크포인트가 아니라 출발점으로 (m6-12 규칙 그대로)
 			startRespawn(userId, "Fall")
 			return true
 		end
@@ -619,8 +689,13 @@ function RoundService.prepareRound(args: PrepareArgs): PreparedRound
 						local character = player.Character
 						local humanoid = character and character:FindFirstChildOfClass("Humanoid")
 						local root = rootOf(player)
+						local groundedZ: number? = nil
 						if humanoid and root and humanoid.FloorMaterial ~= Enum.Material.Air then
 							lastGroundOf[userId] = root.Position
+							groundedZ = origin:PointToObjectSpace(root.Position).Z
+						end
+						if round.active then
+							updateCheckpoint(userId, player, groundedZ)
 						end
 					end
 				end

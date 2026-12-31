@@ -61,6 +61,9 @@ Config.TimeLimit = {
 Config.Race = {
 	Respawn = true,
 	RespawnDelay = 3, -- 떨어진 뒤 다시 출발할 때까지(초). 화면 가운데 카운트다운
+	-- 체크포인트 (m6-16): 지나온 체크포인트가 있으면 출발점 대신 거기서 다시 달려요. false면 늘 출발점 (m6-01 규칙)
+	Checkpoints = true,
+	CheckpointConfirm = 0.5, -- 지난 뒤 이만큼 이동 감시에 안 걸려야 인정해요(초)
 }
 
 -- 결승 연장전 (m5-01, GDD 5.2). 연장전 시작 = 결승 맵의 시간 제한(Config.TimeLimit.Final 또는 map.timeLimit)

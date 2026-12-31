@@ -91,6 +91,7 @@ function LargeMapHarness.new(path: string, modules: { [string]: any }, model: an
 		new = function(className: string)
 			local inst: any = { ClassName = className }
 			function inst:Destroy() end
+			function inst:SetAttribute() end
 			table.insert(h.created, inst)
 			return inst
 		end,

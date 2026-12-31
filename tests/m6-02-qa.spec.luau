@@ -59,15 +59,14 @@ return function(t: Test.Test)
 			local total = 0
 			for _, info in Maps.infos() do
 				total += 1
-				if info.capacity ~= nil then
-					t.eq(info.capacity, LARGE, info.id)
+				if info.capacity == LARGE then
 					t.eq(info.minPlayers, LARGE_MIN, info.id)
 					large[info.kind] += 1
 				else
 					t.eq(info.minPlayers, nil, info.id)
 				end
 			end
-			t.eq(total, 26)
+			t.eq(total, 27) -- m6-18 파도타기 (24명)
 			t.eq(large, { Race = 3, Survival = 2, Final = 0 })
 		end
 	)
@@ -118,7 +117,7 @@ return function(t: Test.Test)
 					end
 					if start < LARGE_MIN then
 						for _, map in plan do
-							t.eq(map.capacity, nil, `{tag}: no large map below {LARGE_MIN}`)
+							t.ok(map.capacity ~= LARGE, `{tag}: no large map below {LARGE_MIN}`)
 						end
 					end
 				end

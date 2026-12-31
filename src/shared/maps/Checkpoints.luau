@@ -53,6 +53,11 @@ local LIST: { [string]: { Point } } = {
 		{ x = 0, y = 0, z = -96.5, width = 9 },
 		{ x = 0, y = 10, z = -275, width = 14 },
 	},
+	["surf-race"] = {
+		{ x = 0, y = 0, z = -155, width = 26 },
+		{ x = 0, y = 0, z = -275, width = 26 },
+		{ x = 0, y = 0, z = -385, width = 26 },
+	},
 	["sushi-counter-crossing"] = {
 		{ x = 0, y = 0, z = -220, width = 60 },
 		{ x = 0, y = 0, z = -377, width = 60 },

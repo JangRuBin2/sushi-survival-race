@@ -94,6 +94,16 @@ local RULES: { [string]: { Rule } } = {
 	["tea-garden"] = {
 		{ pattern = "Slab", texture = "stone_path", studs = 14 },
 	},
+	["surf-race"] = {
+		{ pattern = "StartBeach", texture = "sand", studs = 16 },
+		{ pattern = "SandIsland%d", texture = "sand", studs = 16 },
+		{ pattern = "FinishBeach", texture = "sand", studs = 16 },
+		{ pattern = "SurfLane", texture = "foam", studs = 18 },
+		{ pattern = "OrcaBay", texture = "foam", studs = 18 },
+		{ pattern = "MarlinStrait", texture = "foam", studs = 18 },
+		{ pattern = "Swell%d", texture = "foam", studs = 18 },
+		{ pattern = "Whirl%d+", texture = "foam", studs = 18 },
+	},
 	["onsen-claw"] = {
 		{ pattern = "Plank%d+", texture = "wood_deck", studs = 12 },
 	},
